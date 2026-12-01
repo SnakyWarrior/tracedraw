@@ -62,10 +62,21 @@ pub fn undock(app: &mut App) -> String {
 /// is handed back when the panel closes or the window went away.
 pub fn sync(app: &mut App, ctx: &egui::Context, frame: &eframe::Frame) {
     let open = app.docker_place(DockerTab::External).is_some();
-    let page = ctx
+    let points = ctx
         .data(|d| d.get_temp::<(u64, egui::ViewportId, egui::Rect)>(page_id()))
         .filter(|(nr, vp, _)| *nr == ctx.cumulative_frame_nr() && *vp == egui::ViewportId::ROOT)
-        .map(|(_, _, r)| r * ctx.pixels_per_point());
+        .map(|(_, _, r)| r);
+    // A native child window always paints over whatever egui draws
+    // beneath it, so TraceDraw's own menus and popups must keep clear of
+    // the panel's area like a docker (reported by its owner on Windows):
+    // the margin follows the panel's edge fresh every frame, and goes
+    // back to nothing once it is not on screen.
+    crate::ui::screen_margins::set_docked_panel_margin(
+        points
+            .map(|r| crate::ui::screen_margins::edge_margin(ctx.content_rect(), r))
+            .unwrap_or_default(),
+    );
+    let page = points.map(|r| r * ctx.pixels_per_point());
     match imp::sync(open, page, frame) {
         imp::State::None => {
             // A panel kept from the last session has no window.

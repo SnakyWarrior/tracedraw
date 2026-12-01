@@ -212,13 +212,13 @@ fn read_system() -> Option<SystemInsets> {
     None
 }
 
-/// Give this frame's input the safe area the settings ask for (Android;
-/// other builds keep the whole window).
+/// Give this frame's input the safe area the settings ask for (Android),
+/// and the docked external panel's own margin (fork-only, any build): a
+/// native child window always paints over whatever egui draws beneath
+/// it, so the interface keeps clear of it as of a docker. Neither one
+/// ever moves the content rect on a build that has no such thing.
 pub fn apply(ctx: &egui::Context, settings: &Settings, raw: &mut egui::RawInput) {
-    if !OFFERED {
-        return;
-    }
-    let system = system_insets(raw);
+    let system = if OFFERED { system_insets(raw) } else { None };
     set(ctx, &settings.screen_margins, system, raw);
 }
 
@@ -230,6 +230,75 @@ static SIDE_PANEL_PX: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU3
 
 pub fn set_side_panel(px: u32) {
     SIDE_PANEL_PX.store(px, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Fork-only, any build: the interface points of the window's edges a
+/// docked external panel covers this frame (`external_panel.rs`), on
+/// whichever side it was docked or dragged to; zero on every edge the
+/// panel does not reach, and all zero once it closes. Read fresh every
+/// frame, so moving, resizing or closing it takes its margin with it
+/// (one frame behind, as the panel's own rect is: `external_panel::sync`
+/// sets it from what the docker drew this frame).
+static DOCKED_PANEL: [std::sync::atomic::AtomicU32; 4] = [
+    std::sync::atomic::AtomicU32::new(0),
+    std::sync::atomic::AtomicU32::new(0),
+    std::sync::atomic::AtomicU32::new(0),
+    std::sync::atomic::AtomicU32::new(0),
+];
+
+pub fn set_docked_panel_margin(m: egui::epaint::MarginF32) {
+    use std::sync::atomic::Ordering;
+    DOCKED_PANEL[0].store(m.left.to_bits(), Ordering::Relaxed);
+    DOCKED_PANEL[1].store(m.right.to_bits(), Ordering::Relaxed);
+    DOCKED_PANEL[2].store(m.top.to_bits(), Ordering::Relaxed);
+    DOCKED_PANEL[3].store(m.bottom.to_bits(), Ordering::Relaxed);
+}
+
+fn docked_panel_margin() -> egui::epaint::MarginF32 {
+    use std::sync::atomic::Ordering;
+    egui::epaint::MarginF32 {
+        left: f32::from_bits(DOCKED_PANEL[0].load(Ordering::Relaxed)),
+        right: f32::from_bits(DOCKED_PANEL[1].load(Ordering::Relaxed)),
+        top: f32::from_bits(DOCKED_PANEL[2].load(Ordering::Relaxed)),
+        bottom: f32::from_bits(DOCKED_PANEL[3].load(Ordering::Relaxed)),
+    }
+}
+
+/// The margin `rect` takes from each edge of `window` it reaches (within
+/// a point, for rounding): a side panel flush with an edge reserves that
+/// edge, one that stops short of it (floating, or another panel still
+/// between it and the edge) reserves nothing there. A panel the full
+/// height of the window (a left or right docker column) only ever
+/// reserves left or right, never top or bottom just because it happens
+/// to reach them too, and the same the other way for one the full
+/// width; a panel that spans neither (floating, or in a corner) still
+/// reserves each edge it touches, corners included.
+pub fn edge_margin(window: egui::Rect, rect: egui::Rect) -> egui::epaint::MarginF32 {
+    const EPS: f32 = 1.0;
+    let full_height = rect.top() <= window.top() + EPS && rect.bottom() >= window.bottom() - EPS;
+    let full_width = rect.left() <= window.left() + EPS && rect.right() >= window.right() - EPS;
+    egui::epaint::MarginF32 {
+        left: if !full_width && rect.left() <= window.left() + EPS {
+            (rect.right() - window.left()).max(0.0)
+        } else {
+            0.0
+        },
+        right: if !full_width && rect.right() >= window.right() - EPS {
+            (window.right() - rect.left()).max(0.0)
+        } else {
+            0.0
+        },
+        top: if !full_height && rect.top() <= window.top() + EPS {
+            (rect.bottom() - window.top()).max(0.0)
+        } else {
+            0.0
+        },
+        bottom: if !full_height && rect.bottom() >= window.bottom() - EPS {
+            (window.bottom() - rect.top()).max(0.0)
+        } else {
+            0.0
+        },
+    }
 }
 
 /// Put the insets for `margins` and `system` in `raw` (always, so that
@@ -246,6 +315,11 @@ pub fn set(
     let mut m = insets(margins, system, native * zoom, zoom, window);
     let panel = SIDE_PANEL_PX.load(std::sync::atomic::Ordering::Relaxed) as f32 / (native * zoom).max(0.01);
     m.right = m.right.max(panel.min(window.x * 0.8)); // the plugin's panel stands over the edge's own margin
+    let docked = docked_panel_margin();
+    m.left = m.left.max(docked.left.min(window.x * 0.8));
+    m.right = m.right.max(docked.right.min(window.x * 0.8));
+    m.top = m.top.max(docked.top.min(window.y * 0.8));
+    m.bottom = m.bottom.max(docked.bottom.min(window.y * 0.8));
     raw.safe_area_insets = Some(egui::SafeAreaInsets(m));
 }
 
@@ -466,8 +540,16 @@ mod tests {
     /// A window large enough for any margins.
     const BIG: egui::Vec2 = egui::vec2(4000.0, 4000.0);
 
-    /// The frame's input for `m` on a window of `size` points.
+    /// `DOCKED_PANEL` is a global (fork-only): every test that reads or
+    /// sets it, directly or through `frame_insets`, takes this one at a
+    /// time so they cannot see each other's panel.
+    static DOCKED_PANEL_SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    /// The frame's input for `m` on a window of `size` points, with no
+    /// docked panel of its own.
     fn frame_insets(m: &ScreenMargins, size: egui::Vec2) -> egui::epaint::MarginF32 {
+        let _guard = DOCKED_PANEL_SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+        set_docked_panel_margin(egui::epaint::MarginF32::default());
         let ctx = egui::Context::default();
         let mut raw = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)),
@@ -732,5 +814,63 @@ mod tests {
             serde_json::from_str(&serde_json::to_string(&margins(1.0, 2.0, 3.0, 4.0)).unwrap())
                 .unwrap();
         assert_eq!(back, margins(1.0, 2.0, 3.0, 4.0));
+    }
+
+    /// A rect flush with an edge of the window reserves that edge only;
+    /// one that stops short of every edge (floating, or still another
+    /// panel between it and the edge) reserves nothing.
+    #[test]
+    fn edge_margin_reserves_only_the_edges_a_rect_touches() {
+        let window = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000.0, 800.0));
+        // Docked at the right, full height: only the right edge.
+        let right = egui::Rect::from_min_max(
+            egui::pos2(700.0, 0.0),
+            egui::pos2(1000.0, 800.0),
+        );
+        let m = edge_margin(window, right);
+        assert_eq!((m.left, m.right, m.top, m.bottom), (0.0, 300.0, 0.0, 0.0));
+        // Docked at the left: only the left edge.
+        let left = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(250.0, 800.0));
+        let m = edge_margin(window, left);
+        assert_eq!((m.left, m.right, m.top, m.bottom), (250.0, 0.0, 0.0, 0.0));
+        // Floating, touching no edge: nothing reserved.
+        let floating = egui::Rect::from_min_max(egui::pos2(300.0, 300.0), egui::pos2(500.0, 500.0));
+        let m = edge_margin(window, floating);
+        assert_eq!((m.left, m.right, m.top, m.bottom), (0.0, 0.0, 0.0, 0.0));
+        // A corner panel reserves both edges it touches.
+        let corner = egui::Rect::from_min_max(egui::pos2(0.0, 600.0), egui::pos2(200.0, 800.0));
+        let m = edge_margin(window, corner);
+        assert_eq!((m.left, m.right, m.top, m.bottom), (200.0, 0.0, 0.0, 200.0));
+    }
+
+    /// A docked external panel's margin (fork-only) goes into the frame's
+    /// insets on any build, not only Android: a native child window
+    /// always paints over egui's own content, so popups must keep clear
+    /// of it like a docker. Does not go through `frame_insets`, which
+    /// resets this same global: it would deadlock taking its lock twice.
+    #[test]
+    fn a_docked_panel_margin_reaches_the_frame_insets() {
+        let _guard = DOCKED_PANEL_SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+        let insets = |panel: egui::epaint::MarginF32| {
+            set_docked_panel_margin(panel);
+            let ctx = egui::Context::default();
+            let mut raw = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, BIG)),
+                ..Default::default()
+            };
+            set(&ctx, &ScreenMargins::default(), None, &mut raw);
+            raw.safe_area_insets.expect("insets").0
+        };
+        let m = insets(egui::epaint::MarginF32 {
+            left: 0.0,
+            right: 240.0,
+            top: 0.0,
+            bottom: 0.0,
+        });
+        assert_eq!(m.right, 240.0);
+        assert_eq!((m.left, m.top, m.bottom), (0.0, 0.0, 0.0));
+        // It goes back to nothing once the panel closes.
+        let m = insets(egui::epaint::MarginF32::default());
+        assert_eq!(m.right, 0.0);
     }
 }

@@ -38,6 +38,13 @@ as it comes.
   window that takes it (a text field clicked) keeps it until TraceDraw's
   window is clicked.
 - A window closed by its program closes the panel within a second.
+- A native child window always paints over whatever egui draws beneath
+  it, so TraceDraw's own menus, combo boxes and context menus keep clear
+  of the panel's page as of a docker, on whichever edge it was docked or
+  dragged to (`screen_margins::edge_margin`, read fresh from the page's
+  rect every frame, one frame behind as the rect itself is): a page the
+  full height or width of the window reserves only the edge it runs
+  along, a floating or cornered one reserves each edge it touches.
 
 ## Handed back
 
@@ -51,8 +58,6 @@ kept for the next session (it has no window then).
 
 - A panel in a window of its own shows its page empty: the window stays
   in the main window's viewport only.
-- Menus and tips of TraceDraw that open over the panel's page are drawn
-  under the docked window.
 - The image editing mode swaps the panels out, which closes the
   external panel.
 - One external panel at a time.
