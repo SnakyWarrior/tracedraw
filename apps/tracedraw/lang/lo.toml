@@ -12747,12 +12747,12 @@ toolbar.node_transform_group = "ປ່ຽນຮູບຈຸດ" # mt
 toolbar.node_reflect_group = "ສະທ້ອນ ແລະ ຢືດຢຸ່ນ" # mt
 toolbar.action_variation_group = "ຄວາມແຕກຕ່າງ" # mt
 menu.text.bullets_add = "ເພີ່ມຈຸດນຳໜ້າ" # mt
-menu.text.bullets_remove = "ເອົາຈຸດນຳໜ້າອອກ" # mtoptions.open_grid_panel_tip = "ການຕັ້ງຄ່າຕາຂ່າຍເພີ່ມເຕີມ: ໂໝດ, ຄ່າຕັ້ງລ່ວງໜ້າ, ເສັ້ນແບ່ງຍ່ອຍ, ຊ່ອງຫ່າງ, ຕາຂ່າຍອຽງ, ສີ ແລະ ຕົວຄວບຄຸມແກນເທິງຜືນແຕ້ມ." # mtstatus.mockup_select_photo = "ເລືອກຮູບໜຶ່ງພ້ອມກັບລາຍອອກແບບ: ມັນຈະກາຍເປັນຮູບພື້ນ." # mteffects.drag_to_object = "ແກ່ຊື່ໄປໃສ່ວັດຖຸອື່ນໃນໜ້າເພື່ອໃຫ້ມັນມີສຳເນົາຂອງຜົນກະທົບນີ້." # mt
-menu.window.plugins = "Plugins" # en
-menu.window.plugins_manage = "Manage Plugins..." # en
-menu.window.plugins_import = "Import Plugin..." # en
+menu.text.bullets_remove = "ເອົາຈຸດນຳໜ້າອອກ" # mt
+menu.window.plugins = "Native Plugins" # en
+menu.window.plugins_manage = "Manage Native Plugins..." # en
+menu.window.plugins_import = "Import Native Plugin..." # en
 menu.window.plugins_import_desc = "Install a plugin (another program docked as a panel) from its .zip."
-dialog.native_plugins = "Plugin Manager" # en
+dialog.native_plugins = "Native Plugin Manager" # en
 dialog.native_plugins_hint = "A plugin is another program on this computer, docked as a panel; Import Plugin installs one from its .zip (fork-only, see docs/behavior/native-plugins.md)." # en
 dialog.native_plugins_none = "No plugins are installed yet." # en
 status.native_plugin_no_manifest = "the zip has no plugin.toml" # en

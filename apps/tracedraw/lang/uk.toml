@@ -12744,10 +12744,12 @@ toolbar.node_transform_group = "Перетворення вузлів" # mt
 toolbar.node_reflect_group = "Віддзеркалення й пружність" # mt
 toolbar.action_variation_group = "Розкид" # mt
 menu.text.bullets_add = "Додати маркери" # mt
-menu.text.bullets_remove = "Прибрати маркери" # mtmenu.window.plugins_manage = "Manage Plugins..."
-menu.window.plugins_import = "Import Plugin..."
+menu.text.bullets_remove = "Прибрати маркери" # mt
+menu.window.plugins_manage = "Manage Native Plugins..."
+menu.window.plugins_import = "Import Native Plugin..."
 menu.window.plugins_import_desc = "Install a plugin (another program docked as a panel) from its .zip."
-dialog.native_plugins = "Plugin Manager"
+menu.window.plugins = "Native Plugins"
+dialog.native_plugins = "Native Plugin Manager"
 dialog.native_plugins_hint = "A plugin is another program on this computer, docked as a panel; Import Plugin installs one from its .zip (fork-only, see docs/behavior/native-plugins.md)."
 dialog.native_plugins_none = "No plugins are installed yet."
 status.native_plugin_no_manifest = "the zip has no plugin.toml"

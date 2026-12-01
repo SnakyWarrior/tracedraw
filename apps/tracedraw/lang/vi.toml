@@ -12742,12 +12742,12 @@ toolbar.node_transform_group = "Biến đổi nút" # mt
 toolbar.node_reflect_group = "Phản chiếu và đàn hồi" # mt
 toolbar.action_variation_group = "Biến thiên" # mt
 menu.text.bullets_add = "Thêm dấu đầu dòng" # mt
-menu.text.bullets_remove = "Bỏ dấu đầu dòng" # mtoptions.open_grid_panel_tip = "Thêm thiết lập lưới: chế độ, thiết lập sẵn, vạch chia, rãnh, lưới nghiêng, màu và điều khiển trục trên khung vẽ." # mtstatus.mockup_select_photo = "Chọn một hình cùng với thiết kế: hình đó sẽ là ảnh nền." # mteffects.drag_to_object = "Kéo tên lên một đối tượng khác trên trang để gán cho nó một bản sao của hiệu ứng này." # mt
-menu.window.plugins = "Plugins" # en
-menu.window.plugins_manage = "Manage Plugins..." # en
-menu.window.plugins_import = "Import Plugin..." # en
+menu.text.bullets_remove = "Bỏ dấu đầu dòng" # mt
+menu.window.plugins = "Native Plugins" # en
+menu.window.plugins_manage = "Manage Native Plugins..." # en
+menu.window.plugins_import = "Import Native Plugin..." # en
 menu.window.plugins_import_desc = "Install a plugin (another program docked as a panel) from its .zip."
-dialog.native_plugins = "Plugin Manager" # en
+dialog.native_plugins = "Native Plugin Manager" # en
 dialog.native_plugins_hint = "A plugin is another program on this computer, docked as a panel; Import Plugin installs one from its .zip (fork-only, see docs/behavior/native-plugins.md)." # en
 dialog.native_plugins_none = "No plugins are installed yet." # en
 status.native_plugin_no_manifest = "the zip has no plugin.toml" # en

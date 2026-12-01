@@ -12747,12 +12747,12 @@ toolbar.node_transform_group = "变换节点" # mt
 toolbar.node_reflect_group = "镜像与弹性" # mt
 toolbar.action_variation_group = "变化" # mt
 menu.text.bullets_add = "添加项目符号" # mt
-menu.text.bullets_remove = "删除项目符号" # mtoptions.open_grid_panel_tip = "更多网格设置：模式、预设、细分、栏间距、倾斜网格、颜色和画布上的轴控件。" # mtstatus.mockup_select_photo = "请把一张图片与设计一起选中：它会成为照片。" # mteffects.drag_to_object = "将名称拖到页面上的另一个对象上，即可为其添加此效果的副本。" # mt
-menu.window.plugins = "Plugins" # en
-menu.window.plugins_manage = "Manage Plugins..." # en
-menu.window.plugins_import = "Import Plugin..." # en
+menu.text.bullets_remove = "删除项目符号" # mt
+menu.window.plugins = "Native Plugins" # en
+menu.window.plugins_manage = "Manage Native Plugins..." # en
+menu.window.plugins_import = "Import Native Plugin..." # en
 menu.window.plugins_import_desc = "Install a plugin (another program docked as a panel) from its .zip."
-dialog.native_plugins = "Plugin Manager" # en
+dialog.native_plugins = "Native Plugin Manager" # en
 dialog.native_plugins_hint = "A plugin is another program on this computer, docked as a panel; Import Plugin installs one from its .zip (fork-only, see docs/behavior/native-plugins.md)." # en
 dialog.native_plugins_none = "No plugins are installed yet." # en
 status.native_plugin_no_manifest = "the zip has no plugin.toml" # en

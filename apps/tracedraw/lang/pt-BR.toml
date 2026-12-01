@@ -12747,12 +12747,12 @@ toolbar.node_transform_group = "Transformar nós" # mt
 toolbar.node_reflect_group = "Espelhar e elástico" # mt
 toolbar.action_variation_group = "Variação" # mt
 menu.text.bullets_add = "Adicionar marcadores" # mt
-menu.text.bullets_remove = "Remover marcadores" # mtoptions.open_grid_panel_tip = "Mais ajustes da grade: modos, predefinições, subdivisões, medianizes, grades inclinadas, cores e controles dos eixos no canvas." # mtstatus.mockup_select_photo = "Selecione uma imagem junto com a arte: ela vira a foto." # mteffects.drag_to_object = "Arraste o nome para outro objeto da página para lhe dar uma cópia deste efeito." # mt
-menu.window.plugins = "Plugins" # en
-menu.window.plugins_manage = "Manage Plugins..." # en
-menu.window.plugins_import = "Import Plugin..." # en
+menu.text.bullets_remove = "Remover marcadores" # mt
+menu.window.plugins = "Native Plugins" # en
+menu.window.plugins_manage = "Manage Native Plugins..." # en
+menu.window.plugins_import = "Import Native Plugin..." # en
 menu.window.plugins_import_desc = "Install a plugin (another program docked as a panel) from its .zip."
-dialog.native_plugins = "Plugin Manager" # en
+dialog.native_plugins = "Native Plugin Manager" # en
 dialog.native_plugins_hint = "A plugin is another program on this computer, docked as a panel; Import Plugin installs one from its .zip (fork-only, see docs/behavior/native-plugins.md)." # en
 dialog.native_plugins_none = "No plugins are installed yet." # en
 status.native_plugin_no_manifest = "the zip has no plugin.toml" # en

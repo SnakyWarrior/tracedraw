@@ -12747,12 +12747,12 @@ toolbar.node_transform_group = "নোড রূপান্তর" # mt
 toolbar.node_reflect_group = "প্রতিফলন ও ইলাস্টিক" # mt
 toolbar.action_variation_group = "বৈচিত্র্য" # mt
 menu.text.bullets_add = "বুলেট যোগ করুন" # mt
-menu.text.bullets_remove = "বুলেট সরান" # mtoptions.open_grid_panel_tip = "আরও গ্রিড সেটিং: মোড, প্রিসেট, উপবিভাগ, গাটার, হেলানো গ্রিড, রং এবং ক্যানভাসে অক্ষ নিয়ন্ত্রণ।" # mtstatus.mockup_select_photo = "নকশার সঙ্গে একটি ছবি নির্বাচন করুন: সেটিই ছবি হবে।" # mteffects.drag_to_object = "এই ইফেক্টের একটি কপি দিতে নামটি পৃষ্ঠার অন্য কোনো অবজেক্টের উপর টেনে আনুন।" # mt
-menu.window.plugins = "Plugins" # en
-menu.window.plugins_manage = "Manage Plugins..." # en
-menu.window.plugins_import = "Import Plugin..." # en
+menu.text.bullets_remove = "বুলেট সরান" # mt
+menu.window.plugins = "Native Plugins" # en
+menu.window.plugins_manage = "Manage Native Plugins..." # en
+menu.window.plugins_import = "Import Native Plugin..." # en
 menu.window.plugins_import_desc = "Install a plugin (another program docked as a panel) from its .zip."
-dialog.native_plugins = "Plugin Manager" # en
+dialog.native_plugins = "Native Plugin Manager" # en
 dialog.native_plugins_hint = "A plugin is another program on this computer, docked as a panel; Import Plugin installs one from its .zip (fork-only, see docs/behavior/native-plugins.md)." # en
 dialog.native_plugins_none = "No plugins are installed yet." # en
 status.native_plugin_no_manifest = "the zip has no plugin.toml" # en

@@ -12747,12 +12747,12 @@ toolbar.node_transform_group = "تحويل العقد" # mt
 toolbar.node_reflect_group = "الانعكاس والمرونة" # mt
 toolbar.action_variation_group = "التنوع" # mt
 menu.text.bullets_add = "إضافة تعداد نقطي" # mt
-menu.text.bullets_remove = "إزالة التعداد النقطي" # mtoptions.open_grid_panel_tip = "مزيد من إعدادات الشبكة: الأوضاع والإعدادات المسبقة والتقسيمات والفواصل والشبكات المائلة والألوان وعناصر التحكم بالمحاور في اللوحة." # mtstatus.mockup_select_photo = "حدّد صورة مع التصميم: ستصبح هي الصورة الأساسية." # mteffects.drag_to_object = "اسحب الاسم إلى كائن آخر في الصفحة لمنحه نسخة من هذا التأثير." # mt
-menu.window.plugins = "Plugins" # en
-menu.window.plugins_manage = "Manage Plugins..." # en
-menu.window.plugins_import = "Import Plugin..." # en
+menu.text.bullets_remove = "إزالة التعداد النقطي" # mt
+menu.window.plugins = "Native Plugins" # en
+menu.window.plugins_manage = "Manage Native Plugins..." # en
+menu.window.plugins_import = "Import Native Plugin..." # en
 menu.window.plugins_import_desc = "Install a plugin (another program docked as a panel) from its .zip."
-dialog.native_plugins = "Plugin Manager" # en
+dialog.native_plugins = "Native Plugin Manager" # en
 dialog.native_plugins_hint = "A plugin is another program on this computer, docked as a panel; Import Plugin installs one from its .zip (fork-only, see docs/behavior/native-plugins.md)." # en
 dialog.native_plugins_none = "No plugins are installed yet." # en
 status.native_plugin_no_manifest = "the zip has no plugin.toml" # en
