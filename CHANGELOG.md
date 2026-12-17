@@ -31,6 +31,7 @@ full, row-by-row status.
 - PDF and .ai import: a gradient that fades out through a transparency mask which also hides what lies outside it keeps its fade; it came in solid, as a hard band of colour (#6575).
 - Area Fill: a live area dragged, turned or resized on its own away from its area becomes an ordinary object where it was put, instead of taking the shape of the area it was dropped on and leaving pieces beside it; moved with the lines round it, it stays live (#6526).
 - PDF and `.ai` files open under their own file's name in the tab and the title bar; they opened under the title stored inside the file, the name of the drawing it was exported from, so ten PDFs exported from one drawing all opened under the same name (#6614).
+- Linux (X11): a failing connection to the display while the window's position is read no longer closes the program with an error report; the last position known is used (#6468).
 
 ## 0.61.1 (2026-12-16)
 
