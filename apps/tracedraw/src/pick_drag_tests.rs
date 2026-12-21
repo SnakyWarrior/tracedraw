@@ -11993,6 +11993,47 @@ fn a_paste_while_editing_a_clip_frame_lands_inside_the_frame() {
     );
 }
 
+/// Ctrl+V while a group is in focus puts the copy inside it, where its
+/// members are picked and edited (#6856): pasted on the layer instead,
+/// it landed outside the focused group and showed faded behind it.
+#[test]
+fn a_paste_while_a_group_is_in_focus_lands_inside_it() {
+    let (ctx, mut app, a) = setup();
+    let b = app
+        .new_shape(ShapeKind::Rect {
+            rect: Rect::new(70.0, 10.0, 90.0, 30.0),
+            radius: 0.0,
+            corners: None,
+        })
+        .expect("rect");
+    let other = app
+        .new_shape(ShapeKind::Rect {
+            rect: Rect::new(100.0, 100.0, 120.0, 120.0),
+            radius: 0.0,
+            corners: None,
+        })
+        .expect("rect");
+    for _ in 0..2 {
+        frame(&ctx, &mut app, Vec::new(), Modifiers::NONE);
+    }
+    app.select(vec![a, b]);
+    app.group_selection();
+    let group = app.selection[0];
+    app.bring_into_focus();
+    assert_eq!(app.focus, vec![group]);
+    app.select(vec![other]);
+    app.copy();
+    app.paste();
+    let pasted = app.selection[0];
+    match &app.doc().find_shape(group).expect("group").kind {
+        ShapeKind::Group { children } => {
+            let ids: Vec<ShapeId> = children.iter().map(|c| c.id).collect();
+            assert!(ids.contains(&pasted), "{ids:?}");
+        }
+        other => panic!("not a group: {other:?}"),
+    }
+}
+
 /// Finish on the symmetry bar ends the editing: the bar and the mirror
 /// lines go, the symmetry stays selected whole, a click takes it whole
 /// and a drag moves it whole.

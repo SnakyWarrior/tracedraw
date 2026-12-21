@@ -9381,6 +9381,21 @@ impl App {
                 reference,
                 in_front: true,
             });
+        } else if let Some(group) = self.focus_target().filter(|&id| {
+            !self.editing_clip_contents()
+                && matches!(
+                    self.doc().find_shape(id).map(|s| &s.kind),
+                    Some(ShapeKind::Group { .. })
+                )
+        }) {
+            // Pasted while a group is in focus: into it, where its
+            // members are picked and edited (#6856: Ctrl+V landed on
+            // the layer, outside the focused object, and seemed to do
+            // nothing, faded behind it).
+            cmds.push(Command::PlaceInGroup {
+                shapes: ids.clone(),
+                group,
+            });
         }
         if let Err(e) = self.engine.run_batch("Paste", &cmds) {
             self.status = e.to_string();
